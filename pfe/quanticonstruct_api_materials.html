@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuantiConstruct – Construction Materials API Reference</title>
+  <style>
+    /* ── Reset & Base ─────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f4f6f9;
+      color: #1e2a3a;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    /* ── Layout ───────────────────────────────────────────────────────── */
+    .layout { display: flex; min-height: 100vh; }
+    nav {
+      width: 260px;
+      min-width: 260px;
+      background: #0f1d2e;
+      color: #b8c9db;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 0 0 32px;
+      flex-shrink: 0;
+    }
+    main { flex: 1; padding: 40px 48px 80px; max-width: 960px; }
+
+    /* ── Sidebar ──────────────────────────────────────────────────────── */
+    .nav-brand {
+      background: #071425;
+      padding: 22px 20px 18px;
+      border-bottom: 1px solid #1f3248;
+    }
+    .nav-brand h1 { font-size: 15px; font-weight: 700; color: #e8f0fa; letter-spacing: 0.02em; }
+    .nav-brand p  { font-size: 11px; color: #5a7a9a; margin-top: 3px; }
+    .nav-section  { padding: 16px 20px 4px; font-size: 10px; font-weight: 700;
+                    text-transform: uppercase; letter-spacing: 0.12em; color: #3d5e7a; }
+    nav ul { list-style: none; }
+    nav ul li a {
+      display: block;
+      padding: 7px 20px 7px 28px;
+      color: #8caabb;
+      text-decoration: none;
+      font-size: 13px;
+      border-left: 3px solid transparent;
+      transition: all 0.15s;
+    }
+    nav ul li a:hover { color: #e0eaf6; background: rgba(255,255,255,0.04); border-left-color: #3b82f6; }
+
+    /* ── Page Header ─────────────────────────────────────────────────── */
+    .page-header {
+      background: linear-gradient(135deg, #0f3460 0%, #16213e 100%);
+      color: white;
+      padding: 36px 40px;
+      border-radius: 12px;
+      margin-bottom: 40px;
+    }
+    .page-header h1 { font-size: 26px; font-weight: 700; }
+    .page-header .version {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+    .page-header p { margin-top: 10px; font-size: 14px; color: #a8c4e0; max-width: 640px; }
+    .server-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .server-pill {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-family: monospace;
+      color: #d4e8f8;
+    }
+    .server-pill .label { opacity: 0.6; margin-right: 6px; }
+
+    /* ── Info Boxes ──────────────────────────────────────────────────── */
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 40px; }
+    .info-card {
+      background: white;
+      border: 1px solid #dde6f0;
+      border-radius: 10px;
+      padding: 20px;
+    }
+    .info-card h3 { font-size: 12px; font-weight: 700; text-transform: uppercase;
+                    letter-spacing: 0.08em; color: #6b8aa0; margin-bottom: 10px; }
+    .info-card p, .info-card li { font-size: 13px; color: #374151; }
+    .info-card ul { padding-left: 18px; }
+    .info-card ul li { margin-bottom: 4px; }
+    .info-card code { background: #eef2f7; padding: 1px 6px; border-radius: 4px;
+                      font-size: 12px; font-family: monospace; color: #0d4780; }
+
+    /* ── Section Headers ─────────────────────────────────────────────── */
+    .section { margin-bottom: 48px; }
+    .section-header {
+      display: flex; align-items: center; gap: 12px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 12px;
+      margin-bottom: 24px;
+    }
+    .section-icon {
+      width: 38px; height: 38px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+    .section-header h2 { font-size: 20px; font-weight: 700; color: #0f1d2e; }
+    .section-header p { font-size: 13px; color: #607080; margin-top: 2px; }
+
+    /* ── Endpoint Card ───────────────────────────────────────────────── */
+    .endpoint {
+      background: white;
+      border: 1px solid #dde6f0;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .endpoint-header {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 16px 20px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .endpoint-header:hover { background: #f8fafc; }
+
+    /* HTTP Method badges */
+    .method {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      font-family: monospace;
+      letter-spacing: 0.05em;
+      min-width: 62px;
+      text-align: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .GET    { background: #dbeafe; color: #1d4ed8; }
+    .POST   { background: #dcfce7; color: #166534; }
+    .PUT    { background: #fef3c7; color: #92400e; }
+    .PATCH  { background: #ede9fe; color: #5b21b6; }
+    .DELETE { background: #fee2e2; color: #991b1b; }
+
+    .endpoint-meta { flex: 1; }
+    .endpoint-path {
+      font-family: monospace;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1a3a5c;
+    }
+    .endpoint-path .path-param { color: #7c3aed; }
+    .endpoint-summary { font-size: 13px; color: #4b6070; margin-top: 3px; }
+
+    .endpoint-badges { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+    .badge {
+      font-size: 10px; padding: 2px 8px; border-radius: 20px;
+      font-weight: 600; letter-spacing: 0.04em;
+    }
+    .badge-auth    { background: #fef9c3; color: #854d0e; }
+    .badge-admin   { background: #fce7f3; color: #9d174d; }
+    .badge-rate    { background: #e0f2fe; color: #075985; }
+    .badge-team    { background: #f0fdf4; color: #166534; }
+    .badge-atomic  { background: #f3e8ff; color: #6b21a8; }
+
+    .chevron {
+      color: #94a3b8;
+      font-size: 13px;
+      margin-top: 4px;
+      transition: transform 0.2s;
+      flex-shrink: 0;
+    }
+    .endpoint.open .chevron { transform: rotate(90deg); }
+
+    /* ── Endpoint Body ───────────────────────────────────────────────── */
+    .endpoint-body {
+      border-top: 1px solid #e8eef5;
+      padding: 20px 20px 24px;
+      display: none;
+    }
+    .endpoint.open .endpoint-body { display: block; }
+
+    .endpoint-desc {
+      background: #f8fafc;
+      border-left: 3px solid #3b82f6;
+      padding: 10px 14px;
+      border-radius: 0 6px 6px 0;
+      font-size: 13px;
+      color: #374151;
+      margin-bottom: 20px;
+    }
+
+    /* ── Sub-sections inside endpoint ───────────────────────────────── */
+    .sub-section { margin-bottom: 20px; }
+    .sub-section h4 {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; color: #64748b; margin-bottom: 10px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .sub-section h4::after {
+      content: ''; flex: 1; height: 1px; background: #e2e8f0;
+    }
+
+    /* ── Parameter Table ─────────────────────────────────────────────── */
+    .param-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .param-table th {
+      text-align: left; padding: 7px 10px;
+      background: #f1f5f9; color: #475569;
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      border-bottom: 1px solid #dde6f0;
+    }
+    .param-table th:first-child { border-radius: 6px 0 0 0; }
+    .param-table th:last-child  { border-radius: 0 6px 0 0; }
+    .param-table td { padding: 8px 10px; border-bottom: 1px solid #f0f4f8; vertical-align: top; }
+    .param-table tr:last-child td { border-bottom: none; }
+    .param-table tr:hover td { background: #fafbfd; }
+    .param-name { font-family: monospace; font-weight: 700; color: #0f52a4; }
+    .param-type { font-family: monospace; font-size: 11px; color: #6d28d9; background: #ede9fe;
+                  padding: 2px 7px; border-radius: 4px; display: inline-block; white-space: nowrap; }
+    .required-star { color: #dc2626; font-weight: 800; margin-left: 4px; }
+    .param-in { font-size: 11px; color: #64748b; font-family: monospace; }
+    .param-desc { color: #374151; }
+    .param-example { font-family: monospace; font-size: 11px; color: #0d5e30;
+                     background: #dcfce7; padding: 1px 6px; border-radius: 4px; }
+    .param-default { font-family: monospace; font-size: 11px; color: #7c2d12;
+                     background: #fef3c7; padding: 1px 6px; border-radius: 4px; }
+
+    /* ── Schema Blocks ───────────────────────────────────────────────── */
+    .schema-block {
+      background: #0f1d2e;
+      color: #a8d8a8;
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-family: monospace;
+      font-size: 12px;
+      line-height: 1.7;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .schema-key   { color: #7dd3fc; }
+    .schema-type  { color: #c4b5fd; }
+    .schema-req   { color: #fca5a5; }
+    .schema-val   { color: #86efac; }
+    .schema-note  { color: #94a3b8; }
+
+    /* ── Response Status Badges ──────────────────────────────────────── */
+    .response-list { display: flex; flex-direction: column; gap: 8px; }
+    .response-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;
+      padding: 10px 12px;
+    }
+    .status-code {
+      font-family: monospace; font-weight: 700; font-size: 13px;
+      min-width: 38px; padding-top: 1px;
+    }
+    .s2xx { color: #166534; }
+    .s4xx { color: #9a3412; }
+    .s5xx { color: #7f1d1d; }
+    .response-desc { font-size: 13px; color: #374151; }
+    .response-schema { font-family: monospace; font-size: 11px; color: #6d28d9;
+                       background: #ede9fe; padding: 1px 7px; border-radius: 4px; margin-top: 3px; display: inline-block; }
+
+    /* ── Schema Reference Cards ──────────────────────────────────────── */
+    .schemas-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .schema-card {
+      background: white;
+      border: 1px solid #dde6f0;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .schema-card-header {
+      background: #0f1d2e;
+      padding: 10px 16px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .schema-card-header h3 { font-size: 13px; font-weight: 700; color: #e0eaf6; font-family: monospace; }
+    .schema-card-body { padding: 12px 16px; }
+    .schema-prop {
+      display: flex; align-items: flex-start; gap: 8px;
+      padding: 5px 0; border-bottom: 1px solid #f0f4f8; font-size: 12px;
+    }
+    .schema-prop:last-child { border-bottom: none; }
+    .prop-name { font-family: monospace; font-weight: 600; color: #1a3a5c; min-width: 140px; }
+    .prop-type { font-family: monospace; color: #6d28d9; font-size: 11px; white-space: nowrap; }
+    .prop-req  { color: #dc2626; font-size: 10px; margin-left: 2px; }
+    .prop-desc { color: #64748b; font-size: 11px; }
+
+    /* ── Envelope Info ───────────────────────────────────────────────── */
+    .envelope-block {
+      background: #071425;
+      border-radius: 8px;
+      padding: 16px;
+      font-family: monospace;
+      font-size: 12px;
+      color: #86efac;
+      line-height: 1.7;
+      overflow-x: auto;
+      margin-bottom: 16px;
+    }
+
+    /* ── Utility ─────────────────────────────────────────────────────── */
+    code { font-family: monospace; background: #eef2f7; padding: 1px 5px;
+           border-radius: 3px; font-size: 12px; color: #0d4780; }
+    .mt { margin-top: 12px; }
+    .note { background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px;
+            padding: 10px 14px; font-size: 13px; color: #78350f; }
+
+    /* ── Scrollbar ───────────────────────────────────────────────────── */
+    nav::-webkit-scrollbar { width: 4px; }
+    nav::-webkit-scrollbar-track { background: transparent; }
+    nav::-webkit-scrollbar-thumb { background: #1f3248; border-radius: 2px; }
+  </style>
+</head>
+<body>
+<div class="layout">
+
+<!-- ═══════════════════════════════════════════════════════════════════ SIDEBAR -->
+<nav>
+  <div class="nav-brand">
+    <h1>QuantiConstruct API</h1>
+    <p>Grand Travaux · v2.0.0</p>
+  </div>
+
+  <div class="nav-section">Overview</div>
+  <ul>
+    <li><a href="#overview">Introduction</a></li>
+    <li><a href="#conventions">Conventions</a></li>
+    <li><a href="#schemas">Data Schemas</a></li>
+  </ul>
+
+  <div class="nav-section">Projects</div>
+  <ul>
+    <li><a href="#projects">Project Management</a></li>
+  </ul>
+
+  <div class="nav-section">Materials</div>
+  <ul>
+    <li><a href="#categories">Categories</a></li>
+    <li><a href="#coefficients">Coefficients</a></li>
+    <li><a href="#materials">Materials Catalogue</a></li>
+  </ul>
+
+  <div class="nav-section">Calculation</div>
+  <ul>
+    <li><a href="#inputs">User Inputs</a></li>
+    <li><a href="#calculations">Calculations</a></li>
+  </ul>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════════════════ MAIN -->
+<main>
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <h1>QuantiConstruct — Construction Materials API</h1>
+    <span class="version">v2.0.0</span>
+    <p>RESTful API for structural quantity takeoff covering Grand Travaux: Excavation, Foundations, Gros Œuvre, Maçonnerie, Charpente. This reference covers all endpoints related to construction materials for major works.</p>
+    <div class="server-pills">
+      <span class="server-pill"><span class="label">Production</span>https://api.quanticonstruct.dz/api/v1</span>
+      <span class="server-pill"><span class="label">Staging</span>https://staging-api.quanticonstruct.dz/api/v1</span>
+      <span class="server-pill"><span class="label">Local</span>http://localhost:3000/api/v1</span>
+    </div>
+  </div>
+
+  <!-- ─── OVERVIEW ─────────────────────────────────────────────────── -->
+  <div class="section" id="overview">
+    <div class="section-header">
+      <div class="section-icon" style="background:#dbeafe">📋</div>
+      <div>
+        <h2>Introduction</h2>
+        <p>What this API covers and how it is structured</p>
+      </div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-card">
+        <h3>🔒 Authentication</h3>
+        <p>All endpoints require a <code>Bearer JWT</code> token in the <code>Authorization</code> header.</p>
+        <ul class="mt">
+          <li>Access token lifetime: <strong>24 hours</strong></li>
+          <li>Refresh token lifetime: <strong>7 days</strong></li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <h3>♻️ Idempotency</h3>
+        <p>All mutating <code>POST</code> endpoints accept an optional <code>Idempotency-Key</code> header (UUID v4). Repeat requests within 24 h return the original response.</p>
+      </div>
+      <div class="info-card">
+        <h3>📄 Pagination</h3>
+        <p>All list endpoints return a <code>meta</code> object:</p>
+        <ul class="mt">
+          <li><code>total</code>, <code>page</code>, <code>per_page</code></li>
+          <li><code>total_pages</code>, <code>has_next</code>, <code>has_prev</code></li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <h3>⚖️ Waste Coefficients</h3>
+        <p>Waste ratios are stored per-category and can be overridden per user-input via <code>waste_overrides</code>.</p>
+        <ul class="mt">
+          <li>Concrete: 5%</li>
+          <li>Cement: 5%</li>
+          <li>Sand: 7%</li>
+          <li>Gravel: 7%</li>
+          <li>Steel: 5%</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── CONVENTIONS ───────────────────────────────────────────────── -->
+  <div class="section" id="conventions">
+    <div class="section-header">
+      <div class="section-icon" style="background:#dcfce7">📐</div>
+      <div>
+        <h2>Conventions</h2>
+        <p>Response envelope, error format, and currency</p>
+      </div>
+    </div>
+
+    <div class="info-card" style="margin-bottom:16px">
+      <h3>Response Envelope</h3>
+      <p style="margin-bottom:10px">Every response is wrapped in a consistent envelope:</p>
+      <div class="envelope-block">{
+  "success": true,
+  "trace_id": "req_7f3a1b9c2d4e5f6a",
+  "data": { ... }
+}</div>
+      <div class="envelope-block" style="color:#fca5a5">{
+  "success": false,
+  "trace_id": "req_7f3a1b9c2d4e5f6a",
+  "error": {
+    "message": "Resource not found",
+    "code": "ERR_NOT_FOUND",
+    "details": [
+      { "field": "values.L", "message": "Must be a positive number greater than 0" }
+    ]
+  }
+}</div>
+    </div>
+
+    <div class="info-card">
+      <h3>💱 Currency</h3>
+      <p>Default currency is <strong>DZD</strong> (Algerian Dinar). Pass <code>?currency=EUR</code> or <code>?currency=USD</code> for converted estimates. Live exchange rates are included in relevant responses.</p>
+    </div>
+  </div>
+
+  <!-- ─── SCHEMAS ───────────────────────────────────────────────────── -->
+  <div class="section" id="schemas">
+    <div class="section-header">
+      <div class="section-icon" style="background:#f3e8ff">🗂️</div>
+      <div>
+        <h2>Data Schemas</h2>
+        <p>Core data models used across construction material endpoints</p>
+      </div>
+    </div>
+
+    <div class="schemas-grid">
+
+      <div class="schema-card">
+        <div class="schema-card-header"><h3>Category</h3></div>
+        <div class="schema-card-body">
+          <div class="schema-prop"><span class="prop-name">category_id<span class="prop-req">*</span></span><span class="prop-type">uuid</span></div>
+          <div class="schema-prop"><span class="prop-name">name<span class="prop-req">*</span></span><span class="prop-type">string</span></div>
+          <div class="schema-prop"><span class="prop-name">description</span><span class="prop-type">string|null</span></div>
+          <div class="schema-prop"><span class="prop-name">parent_id</span><span class="prop-type">uuid|null</span></div>
+          <div class="schema-prop"><span class="prop-name">parent_name</span><span class="prop-type">string|null</span></div>
+          <div class="schema-prop"><span class="prop-name">is_active<span class="prop-req">*</span></span><span class="prop-type">boolean</span></div>
+          <div class="schema-prop"><span class="prop-name">sort_order<span class="prop-req">*</span></span><span class="prop-type">integer ≥ 0</span></div>
+          <div class="schema-prop"><span class="prop-name">tags</span><span class="prop-type">string[]</span></div>
+          <div class="schema-prop"><span class="prop-name">children</span><span class="prop-type">Category[]</span><span class="prop-desc" style="margin-left:6px">tree only</span></div>
+        </div>
+      </div>
+
+      <div class="schema-card">
+        <div class="schema-card-header"><h3>Field</h3></div>
+        <div class="schema-card-body">
+          <div class="schema-prop"><span class="prop-name">field_id<span class="prop-req">*</span></span><span class="prop-type">uuid</span></div>
+          <div class="schema-prop"><span class="prop-name">category_id<span class="prop-req">*</span></span><span class="prop-type">uuid</span></div>
+          <div class="schema-prop"><span class="prop-name">label<span class="prop-req">*</span></span><span class="prop-type">string</span></div>
+          <div class="schema-prop"><span class="prop-name">type<span class="prop-req">*</span></span><span class="prop-type">NUMBER|TEXT|SELECT|BOOLEAN</span></div>
+          <div class="schema-prop"><span class="prop-name">unit</span><span class="prop-type">string|null</span></div>
+          <div class="schema-prop"><span class="prop-name">required<span class="prop-req">*</span></span><span class="prop-type">boolean</span></div>
+          <div class="schema-prop"><span class="prop-name">default_value</span><span class="prop-type">string|null</span></div>
+          <div class="schema-prop"><span class="prop-name">options</span><span class="prop-type">string[]|null</span><span class="prop-desc" style="margin-left:6px">SELECT only</span></div>
+          <div class="schema-prop"><span class="prop-name">min_value / max_value</span><span class="prop-type">number|null</span></div>
+        </div>
+      </div>
+
+      <div class="schema-card">
+        <div class="schema-card-header"><h3>Formula</h3></div>
+        <div class="schema-card-body">
+          <div class="schema-prop"><span class="prop-name">formula_id<span class="prop-req">*</span></span><span class="prop-type">uuid</span></div>
+          <div class="schema-prop"><span class="prop-name">category_id<span class="prop-req">*</span></span><span class="prop-type">uuid</span></div>
+          <div class="schema-prop"><span class="prop-name">output_label<span class="prop-req">*</span></span><span class="prop-type">string</span></div>
+          <div class="schema-prop"><span class="prop-name">expression<span class="prop-req">*</span></span><span class="prop-type">string</span><span class="prop-desc" style="margin-left:6px">e.g. L * W * H</span></div>
+          <div class="schema-prop"><span class="prop-name">variables</span><span class="prop-type">object</span></div>
+          <div class="schema-prop"><span class="prop-name">output_unit<span class="prop-req">*</span></span><span class="prop-type">string</span></div>
+          <div class="schema-prop"><span class="prop-name">example_calculation</span><span class="prop-type">object</span></div>
+        </div>
+      </div>
+
+      <div class="schema-card">
+        <div class="schema-card-header"><h3>Coefficient</h3></div>
+        <div class="schema-card-body">
+          <div class="schema-prop"><span class="prop-name">id<span class="prop-req">*</span></span><span class="prop-type">uuid</span></div>
+          <div class="schema-prop"><span class="prop-name">category_id</span><span class="prop-type">uuid|null</span><span class="prop-desc" style="margin-left:6px">null = global</span></div>
+          <div class="schema-prop"><span class="prop-name">label<span class="prop-req">*</span></span><span class="prop-type">string</span><span class="prop-desc" style="margin-left:6px">e.g. Cement Dosage</span></div>
+          <div class="schema-prop"><span class="prop-name">key<span class="prop-req">*</span></span><span class="prop-type">string</span><span class="prop-desc" style="margin-left:6px">e.g. cement_dosage</span></div>
+          <div class="schema-prop"><span class="prop-name">value<span class="prop-req">*</span></span><span class="prop-type">double</span><span class="prop-desc" style="margin-left:6px">e.g. 350.0</span></div>
+          <div class="schema-prop"><span class="prop-name">unit<span class="prop-req">*</span></span><span class="prop-type">string</span><span class="prop-desc" style="margin-left:6px">e.g. kg/m³</span></div>
+          <div class="schema-prop"><span class="prop-name">description</span><span class="prop-type">string|null</span></div>
+          <div class="schema-prop"><span class="prop-name">is_global<span class="prop-req">*</span></span><span class="prop-type">boolean</span></div>
+        </div>
+      </div>
+
+      <div class="schema-card">
+        <div class="schema-card-header"><h3>Material</h3></div>
+        <div class="schema-card-body">
+          <div class="schema-prop"><span class="prop-name">material_id<span class="prop-req">*</span></span><span class="prop-type">uuid</span></div>
+          <div class="schema-prop"><span class="prop-name">name<span class="prop-req">*</span></span><span class="prop-type">string</span></div>
+          <div class="schema-prop"><span class="prop-name">type<span class="prop-req">*</span></span><span class="prop-type">Backfill|Cement|Sand|Aggregate|Steel</span></div>
+          <div class="schema-prop"><span class="prop-name">unit<span class="prop-req">*</span></span><span class="prop-type">string</span></div>
+          <div class="schema-prop"><span class="prop-name">subtypes</span><span class="prop-type">string[]</span></div>
+          <div class="schema-prop"><span class="prop-name">density_kg_per_m3</span><span class="prop-type">double|null</span></div>
+        </div>
+      </div>
+
+      <div class="schema-card">
+        <div class="schema-card-header"><h3>MaterialQuantity</h3></div>
+        <div class="schema-card-body">
+          <div class="schema-prop"><span class="prop-name">quantity<span class="prop-req">*</span></span><span class="prop-type">double</span><span class="prop-desc" style="margin-left:6px">net, before waste</span></div>
+          <div class="schema-prop"><span class="prop-name">unit<span class="prop-req">*</span></span><span class="prop-type">string</span></div>
+          <div class="schema-prop"><span class="prop-name">waste_ratio</span><span class="prop-type">double</span><span class="prop-desc" style="margin-left:6px">0–1</span></div>
+          <div class="schema-prop"><span class="prop-name">quantity_with_waste<span class="prop-req">*</span></span><span class="prop-type">double</span><span class="prop-desc" style="margin-left:6px">incl. waste</span></div>
+        </div>
+      </div>
+
+      <div class="schema-card">
+        <div class="schema-card-header"><h3>UserInput</h3></div>
+        <div class="schema-card-body">
+          <div class="schema-prop"><span class="prop-name">id<span class="prop-req">*</span></span><span class="prop-type">uuid</span></div>
+          <div class="schema-prop"><span class="prop-name">project_id<span class="prop-req">*</span></span><span class="prop-type">uuid</span></div>
+          <div class="schema-prop"><span class="prop-name">category_id<span class="prop-req">*</span></span><span class="prop-type">uuid</span></div>
+          <div class="schema-prop"><span class="prop-name">category_name<span class="prop-req">*</span></span><span class="prop-type">string</span></div>
+          <div class="schema-prop"><span class="prop-name">values<span class="prop-req">*</span></span><span class="prop-type">object</span><span class="prop-desc" style="margin-left:6px">e.g. {L:2.5, W:2.5, H:0.6}</span></div>
+          <div class="schema-prop"><span class="prop-name">waste_overrides</span><span class="prop-type">object|null</span></div>
+          <div class="schema-prop"><span class="prop-name">notes</span><span class="prop-type">string|null</span></div>
+          <div class="schema-prop"><span class="prop-name">has_result<span class="prop-req">*</span></span><span class="prop-type">boolean</span></div>
+          <div class="schema-prop"><span class="prop-name">created_at<span class="prop-req">*</span></span><span class="prop-type">date-time</span></div>
+        </div>
+      </div>
+
+      <div class="schema-card">
+        <div class="schema-card-header"><h3>CalculationResult</h3></div>
+        <div class="schema-card-body">
+          <div class="schema-prop"><span class="prop-name">id<span class="prop-req">*</span></span><span class="prop-type">uuid</span></div>
+          <div class="schema-prop"><span class="prop-name">user_input_id<span class="prop-req">*</span></span><span class="prop-type">uuid</span></div>
+          <div class="schema-prop"><span class="prop-name">category_name<span class="prop-req">*</span></span><span class="prop-type">string</span></div>
+          <div class="schema-prop"><span class="prop-name">values<span class="prop-req">*</span></span><span class="prop-type">object</span><span class="prop-desc" style="margin-left:6px">e.g. concrete_volume, steel_estimated</span></div>
+          <div class="schema-prop"><span class="prop-name">units<span class="prop-req">*</span></span><span class="prop-type">object</span><span class="prop-desc" style="margin-left:6px">unit per output key</span></div>
+          <div class="schema-prop"><span class="prop-name">materials_breakdown<span class="prop-req">*</span></span><span class="prop-type">object</span><span class="prop-desc" style="margin-left:6px">cement, sand, gravel, steel</span></div>
+          <div class="schema-prop"><span class="prop-name">input_snapshot</span><span class="prop-type">object</span></div>
+          <div class="schema-prop"><span class="prop-name">calculated_at<span class="prop-req">*</span></span><span class="prop-type">date-time</span></div>
+        </div>
+      </div>
+
+    </div><!-- end schemas-grid -->
+  </div>
+
+  <!-- ─── PROJECTS ──────────────────────────────────────────────────── -->
+  <div class="section" id="projects">
+    <div class="section-header">
+      <div class="section-icon" style="background:#fef9c3">🏗️</div>
+      <div>
+        <h2>Projects</h2>
+        <p>Project CRUD and aggregate material summaries</p>
+      </div>
+    </div>
+
+    <!-- GET /projects -->
+    <div class="endpoint" id="ep-get-projects">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method GET">GET</span>
+        <div class="endpoint-meta">
+          <div class="endpoint-path">/projects</div>
+          <div class="endpoint-summary">List the authenticated user's projects</div>
+          <div class="endpoint-badges"><span class="badge badge-auth">🔒 Bearer</span><span class="badge badge-team">platform-team</span></div>
+        </div>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="sub-section">
+          <h4>Query Parameters</h4>
+          <table class="param-table">
+            <tr><th>Name</th><th>Type</th><th>Default</th><th>Description</th></tr>
+            <tr><td class="param-name">page</td><td><span class="param-type">integer</span></td><td><span class="param-default">1</span></td><td class="param-desc">Page number (1-based)</td></tr>
+            <tr><td class="param-name">per_page</td><td><span class="param-type">integer</span></td><td><span class="param-default">20</span></td><td class="param-desc">Items per page (max 100)</td></tr>
+            <tr><td class="param-name">status</td><td><span class="param-type">ACTIVE|COMPLETED|ARCHIVED</span></td><td>—</td><td class="param-desc">Filter by project status</td></tr>
+            <tr><td class="param-name">q</td><td><span class="param-type">string</span></td><td>—</td><td class="param-desc">Search by project name</td></tr>
+            <tr><td class="param-name">sort_by</td><td><span class="param-type">string</span></td><td>—</td><td class="param-desc">Field to sort by</td></tr>
+            <tr><td class="param-name">sort_order</td><td><span class="param-type">asc|desc</span></td><td><span class="param-default">asc</span></td><td class="param-desc">Sort direction</td></tr>
+          </table>
+        </div>
+        <div class="sub-section">
+          <h4>Responses</h4>
+          <div class="response-list">
+            <div class="response-item"><span class="status-code s2xx">200</span><div><div class="response-desc">Paginated list of projects</div><span class="response-schema">{ projects: Project[], meta: PaginatedMeta }</span></div></div>
+            <div class="response-item"><span class="status-code s4xx">401</span><div class="response-desc">Unauthorized — missing or invalid token</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- POST /projects -->
+    <div class="endpoint" id="ep-post-projects">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method POST">POST</span>
+        <div class="endpoint-meta">
+          <div class="endpoint-path">/projects</div>
+          <div class="endpoint-summary">Create a new project</div>
+          <div class="endpoint-badges"><span class="badge badge-auth">🔒 Bearer</span><span class="badge badge-team">platform-team</span></div>
+        </div>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="sub-section">
+          <h4>Header Parameters</h4>
+          <table class="param-table">
+            <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+            <tr><td class="param-name">Idempotency-Key</td><td><span class="param-type">uuid</span></td><td class="param-desc">Optional — prevents duplicate entries on retry</td></tr>
+          </table>
+        </div>
+        <div class="sub-section">
+          <h4>Request Body</h4>
+          <div class="schema-block"><span class="schema-key">name</span>        <span class="schema-req">*required</span>  <span class="schema-type">string (2–150 chars)</span>      <span class="schema-val">"Skyline Tower"</span>
+<span class="schema-key">description</span>             <span class="schema-type">string|null (max 1000)</span>   <span class="schema-val">"Mixed-use high-rise in Ouargla"</span>
+<span class="schema-key">status</span>                  <span class="schema-type">ACTIVE|COMPLETED</span>         <span class="schema-val">default: ACTIVE</span></div>
+        </div>
+        <div class="sub-section">
+          <h4>Responses</h4>
+          <div class="response-list">
+            <div class="response-item"><span class="status-code s2xx">201</span><div><div class="response-desc">Project created</div><span class="response-schema">Project</span></div></div>
+            <div class="response-item"><span class="status-code s4xx">401</span><div class="response-desc">Unauthorized</div></div>
+            <div class="response-item"><span class="status-code s4xx">422</span><div class="response-desc">Validation error — check error.details</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GET /projects/{id} -->
+    <div class="endpoint" id="ep-get-project">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method GET">GET</span>
+        <div class="endpoint-meta">
+          <div class="endpoint-path">/projects/<span class="path-param">{project_id}</span></div>
+          <div class="endpoint-summary">Get project details</div>
+          <div class="endpoint-badges"><span class="badge badge-auth">🔒 Bearer</span></div>
+        </div>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="sub-section">
+          <h4>Path Parameters</h4>
+          <table class="param-table">
+            <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+            <tr><td class="param-name">project_id <span class="required-star">*</span></td><td><span class="param-type">uuid</span></td><td class="param-desc">Project identifier</td></tr>
+          </table>
+        </div>
+        <div class="sub-section">
+          <h4>Responses</h4>
+          <div class="response-list">
+            <div class="response-item"><span class="status-code s2xx">200</span><div><div class="response-desc">Project detail</div><span class="response-schema">Project</span></div></div>
+            <div class="response-item"><span class="status-code s4xx">401</span><div class="response-desc">Unauthorized</div></div>
+            <div class="response-item"><span class="status-code s4xx">403</span><div class="response-desc">Forbidden — not your project</div></div>
+            <div class="response-item"><span class="status-code s4xx">404</span><div class="response-desc">Project not found</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PUT /projects/{id} -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method PUT">PUT</span>
+        <div class="endpoint-meta">
+          <div class="endpoint-path">/projects/<span class="path-param">{project_id}</span></div>
+          <div class="endpoint-summary">Update project metadata</div>
+          <div class="endpoint-badges"><span class="badge badge-auth">🔒 Bearer</span></div>
+        </div>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="sub-section">
+          <h4>Request Body</h4>
+          <div class="schema-block"><span class="schema-note">// At least one field required</span>
+<span class="schema-key">name</span>         <span class="schema-type">string (2–150 chars)</span>
+<span class="schema-key">description</span>  <span class="schema-type">string|null (max 1000)</span>
+<span class="schema-key">status</span>       <span class="schema-type">ACTIVE|COMPLETED|ARCHIVED</span></div>
+        </div>
+        <div class="sub-section">
+          <h4>Responses</h4>
+          <div class="response-list">
+            <div class="response-item"><span class="status-code s2xx">200</span><div><div class="response-desc">Project updated</div><span class="response-schema">Project</span></div></div>
+            <div class="response-item"><span class="status-code s4xx">401</span><div class="response-desc">Unauthorized</div></div>
+            <div class="response-item"><span class="status-code s4xx">403</span><div class="response-desc">Forbidden</div></div>
+            <div class="response-item"><span class="status-code s4xx">404</span><div class="response-desc">Not found</div></div>
+            <div class="response-item"><span class="status-code s4xx">422</span><div class="response-desc">Validation error</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DELETE /projects/{id} -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method DELETE">DELETE</span>
+        <div class="endpoint-meta">
+          <div class="endpoint-path">/projects/<span class="path-param">{project_id}</span></div>
+          <div class="endpoint-summary">Archive a project (soft delete)</div>
+          <div class="endpoint-badges"><span class="badge badge-auth">🔒 Bearer</span></div>
+        </div>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-desc">Sets the project status to <code>ARCHIVED</code>. Associated inputs and results are retained. Hard deletion is not supported via the API.</div>
+        <div class="sub-section">
+          <h4>Responses</h4>
+          <div class="response-list">
+            <div class="response-item"><span class="status-code s2xx">200</span><div class="response-desc">Project archived — <code>{ message: "Project archived" }</code></div></div>
+            <div class="response-item"><span class="status-code s4xx">401</span><div class="response-desc">Unauthorized</div></div>
+            <div class="response-item"><span class="status-code s4xx">403</span><div class="response-desc">Forbidden</div></div>
+            <div class="response-item"><span class="status-code s4xx">404</span><div class="response-desc">Not found</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GET /projects/{id}/summary -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method GET">GET</span>
+        <div class="endpoint-meta">
+          <div class="endpoint-path">/projects/<span class="path-param">{project_id}</span>/summary</div>
+          <div class="endpoint-summary">Get aggregated material quantity summary for a project</div>
+          <div class="endpoint-badges"><span class="badge badge-auth">🔒 Bearer</span></div>
+        </div>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-desc">Aggregates all calculation results across a project: per-category totals, overall material quantities (concrete, cement, sand, gravel, steel). Responses are cached for 60 seconds.</div>
+        <div class="sub-section">
+          <h4>Query Parameters</h4>
+          <table class="param-table">
+            <tr><th>Name</th><th>Type</th><th>Default</th><th>Description</th></tr>
+            <tr><td class="param-name">currency</td><td><span class="param-type">DZD|EUR|USD</span></td><td><span class="param-default">DZD</span></td><td class="param-desc">Currency for cost totals</td></tr>
+          </table>
+        </div>
+        <div class="sub-section">
+          <h4>Response: ProjectSummary</h4>
+          <div class="schema-block"><span class="schema-key">project_id</span>           <span class="schema-type">uuid</span>
+<span class="schema-key">project_name</span>         <span class="schema-type">string</span>
+<span class="schema-key">total_inputs</span>         <span class="schema-type">integer</span>
+<span class="schema-key">totals_by_category</span>   <span class="schema-type">array</span>   <span class="schema-note">{ category_name, count, concrete_volume_m3, steel_kg }</span>
+<span class="schema-key">aggregate_materials</span>  <span class="schema-type">object</span>
+  <span class="schema-key">total_concrete_m3</span>   <span class="schema-type">double</span>   <span class="schema-val">45.60</span>
+  <span class="schema-key">total_cement_kg</span>     <span class="schema-type">double</span>   <span class="schema-val">16924.80</span>
+  <span class="schema-key">total_sand_m3</span>       <span class="schema-type">double</span>   <span class="schema-val">24.06</span>
+  <span class="schema-key">total_gravel_m3</span>     <span class="schema-type">double</span>   <span class="schema-val">38.50</span>
+  <span class="schema-key">total_steel_kg</span>      <span class="schema-type">double</span>   <span class="schema-val">5472.00</span>
+<span class="schema-key">currency</span>             <span class="schema-type">DZD|EUR|USD</span>
+<span class="schema-key">generated_at</span>         <span class="schema-type">date-time</span></div>
+        </div>
+        <div class="sub-section">
+          <h4>Responses</h4>
+          <div class="response-list">
+            <div class="response-item"><span class="status-code s2xx">200</span><div><div class="response-desc">Project summary with material totals</div><span class="response-schema">ProjectSummary</span></div></div>
+            <div class="response-item"><span class="status-code s4xx">401</span><div class="response-desc">Unauthorized</div></div>
+            <div class="response-item"><span class="status-code s4xx">403</span><div class="response-desc">Forbidden</div></div>
+            <div class="response-item"><span class="status-code s4xx">404</span><div class="response-desc">Not found</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── CATEGORIES ────────────────────────────────────────────────── -->
+  <div class="section" id="categories">
+    <div class="section-header">
+      <div class="section-icon" style="background:#dcfce7">🌳</div>
+      <div>
+        <h2>Categories</h2>
+        <p>Grand Travaux category tree, input fields and formulas — calculation-team</p>
+      </div>
+    </div>
+
+    <!-- GET /categories -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method GET">GET</span>
+        <div class="endpoint-meta">
+          <div class="endpoint-path">/categories</div>
+          <div class="endpoint-summary">List categories (flat)</div>
+          <div class="endpoint-badges"><span class="badge badge-auth">🔒 Bearer</span><span class="badge badge-team">calculation-team</span></div>
+        </div>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-desc">Returns a flat list of categories. Use <code>parent_id</code> to browse one level at a time, or use <code>/categories/tree</code> for the full hierarchy.</div>
+        <div class="sub-section">
+          <h4>Query Parameters</h4>
+          <table class="param-table">
+            <tr><th>Name</th><th>Type</th><th>Default</th><th>Description</th></tr>
+            <tr><td class="param-name">parent_id</td><td><span class="param-type">uuid</span></td><td>—</td><td class="param-desc">Filter to direct children of this parent. Omit for top-level.</td></tr>
+            <tr><td class="param-name">is_active</td><td><span class="param-type">boolean</span></td><td><span class="param-default">true</span></td><td class="param-desc">Filter by active/inactive status</td></tr>
+          </table>
+        </div>
+        <div class="sub-section">
+          <h4>Responses</h4>
+          <div class="response-list">
+            <div class="response-item"><span class="status-code s2xx">200</span><div><div class="response-desc">Flat category list</div><span class="response-schema">Category[]</span></div></div>
+            <div class="response-item"><span class="status-code s4xx">401</span><div class="response-desc">Unauthorized</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GET /categories/tree -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method GET">GET</span>
+        <div class="endpoint-meta">
+          <div class="endpoint-path">/categories/tree</div>
+          <div class="endpoint-summary">Get the full Grand Travaux category hierarchy</div>
+          <div class="endpoint-badges"><span class="badge badge-auth">🔒 Bearer</span><span class="badge badge-team">calculation-team</span></div>
+        </div>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-desc">Returns the entire category tree with children nested under each parent's <code>children</code> array. Ideal for rendering sidebar navigation.</div>
+        <div class="sub-section">
+          <h4>Category Tree Example</h4>
+          <div class="schema-block">Grand Travaux
+├── Gros Œuvre (Béton Armé, Dalles)
+├── Fondations (Isolated Footing, Strip, Raft, Pile Cap)
+├── Maçonnerie
+└── Charpente</div>
+        </div>
+        <div class="sub-section">
+          <h4>Responses</h4>
+          <div class="response-list">
+            <div class="response-item"><span class="status-code s2xx">200</span><div><div class="response-desc">Full nested category tree</div><span class="response-schema">Category[] (with children)</span></div></div>
+            <div class="response-item"><span class="status-code s4xx">401</span><div class="response-desc">Unauthorized</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GET /categories/{id} -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method GET">GET</span>
+        <div class="endpoint-meta">
+          <div class="endpoint-path">/categories/<span class="path-param">{category_id}</span></div>
+          <div class="endpoint-summary">Get a category with its fields and formulas</div>
+          <div class="endpoint-badges"><span class="badge badge-auth">🔒 Bearer</span><span class="badge badge-team">calculation-team</span></div>
+        </div>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-desc">Primary endpoint when a user opens a leaf category (e.g. "Isolated Footing"). Returns the full list of input fields and calculation formulas for that category.</div>
+        <div class="sub-section">
+          <h4>Path Parameters</h4>
+          <table class="param-table">
+            <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+            <tr><td class="param-name">category_id <span class="required-star">*</span></td><td><span class="param-type">uuid</span></td><td class="param-desc">Category identifier</td></tr>
+          </table>
+        </div>
+        <div class="sub-section">
+          <h4>Responses</h4>
+          <div class="response-list">
+            <div class="response-item"><span class="status-code s2xx">200</span><div><div class="response-desc">Category detail with embedded fields and formulas</div><span class="response-schema">Category + { fields: Field[], formulas: Formula[] }</span></div></div>
+            <div class="response-item"><span class="status-code s4xx">401</span><div class="response-desc">Unauthorized</div></div>
+            <div class="response-item"><span class="status-code s4xx">404</span><div class="response-desc">Category not found</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GET /categories/{id}/fields -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method GET">GET</span>
+        <div class="endpoint-meta">
+          <div class="endpoint-path">/categories/<span class="path-param">{category_id}</span>/fields</div>
+          <div class="endpoint-summary">List input fields for a category</div>
+          <div class="endpoint-badges"><span class="badge badge-auth">🔒 Bearer</span><span class="badge badge-team">calculation-team</span></div>
+        </div>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="sub-section">
+          <h4>Responses</h4>
+          <div class="response-list">
+            <div class="response-item"><span class="status-code s2xx">200</span><div><div class="response-desc">Field list sorted by sort_order</div><span class="response-schema">Field[]</span></div></div>
+            <div class="response-item"><span class="status-code s4xx">401</span><div class="response-desc">Unauthorized</div></div>
+            <div class="response-item"><span class="status-code s4xx">404</span><div class="response-desc">Category not found</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GET /categories/{id}/formulas -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method GET">GET</span>
+        <div class="endpoint-meta">
+          <div class="endpoint-path">/categories/<span class="path-param">{category_id}</span>/formulas</div>
+          <div class="endpoint-summary">List calculation formulas for a category</div>
+          <div class="endpoint-badges"><span class="badge badge-auth">🔒 Bearer</span><span class="badge badge-team">calculation-team</span></div>
+        </div>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="sub-section">
+          <h4>Responses</h4>
+          <div class="response-list">
+            <div class="response-item"><span class="status-code s2xx">200</span><div><div class="response-desc">Formula list with example calculations</div><span class="response-schema">Formula[]</span></div></div>
+            <div class="response-item"><span class="status-code s4xx">401</span><div class="response-desc">Unauthorized</div></div>
+            <div class="response-item"><span class="status-code s4xx">404</span><div class="response-desc">Category not found</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── COEFFICIENTS ──────────────────────────────────────────────── -->
+  <div class="section" id="coefficients">
+    <div class="section-header">
+      <div class="section-icon" style="background:#fce7f3">🔢</div>
+      <div>
+        <h2>Coefficients</h2>
+        <p>Material constants and waste ratios — calculation-team</p>
+      </div>
+    </div>
+
+    <!-- GET /coefficients -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method GET">GET</span>
+        <div class="endpoint-meta">
+          <div class="endpoint-path">/coefficients</div>
+          <div class="endpoint-summary">List coefficients (global and/or per-category)</div>
+          <div class="endpoint-badges"><span class="badge badge-auth">🔒 Bearer</span><span class="badge badge-team">calculation-team</span></div>
+        </div>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="sub-section">
+          <h4>Query Parameters</h4>
+          <table class="param-table">
+            <tr><th>Name</th><th>Type</th><th>Default</th><th>Description</th></tr>
+            <tr><td class="param-name">category_id</td><td><span class="param-type">uuid</span></td><td>—</td><td class="param-desc">Filter to coefficients for a specific category. Omit for global only.</td></tr>
+            <tr><td class="param-name">include_global</td><td><span class="param-type">boolean</span></td><td><span class="param-default">true</span></td><td class="param-desc">When category_id is provided, also include global coefficients</td></tr>
+          </table>
+        </div>
+        <div class="sub-section">
+          <h4>Responses</h4>
+          <div class="response-list">
+            <div class="response-item"><span class="status-code s2xx">200</span><div><div class="response-desc">Coefficient list</div><span class="response-schema">Coefficient[]</span></div></div>
+            <div class="response-item"><span class="status-code s4xx">401</span><div class="response-desc">Unauthorized</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PUT /coefficients/{id} -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method PUT">PUT</span>
+        <div class="endpoint-meta">
+          <div class="endpoint-path">/coefficients/<span class="path-param">{coefficient_id}</span></div>
+          <div class="endpoint-summary">Update a coefficient value</div>
+          <div class="endpoint-badges"><span class="badge badge-auth">🔒 Bearer</span><span class="badge badge-admin">👑 Admin only</span><span class="badge badge-team">calculation-team</span></div>
+        </div>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-desc">Modifies a coefficient value. Changes take effect immediately for all subsequent calculations. Existing results are <strong>not</strong> retroactively updated.</div>
+        <div class="sub-section">
+          <h4>Path Parameters</h4>
+          <table class="param-table">
+            <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+            <tr><td class="param-name">coefficient_id <span class="required-star">*</span></td><td><span class="param-type">uuid</span></td><td class="param-desc">Coefficient identifier</td></tr>
+          </table>
+        </div>
+        <div class="sub-section">
+          <h4>Request Body</h4>
+          <div class="schema-block"><span class="schema-key">value</span>        <span class="schema-req">*required</span>  <span class="schema-type">double ≥ 0</span>      <span class="schema-val">360.0</span>
+<span class="schema-key">description</span>             <span class="schema-type">string|null (max 500)</span>  <span class="schema-val">"Adjusted for local aggregate mix"</span></div>
+        </div>
+        <div class="sub-section">
+          <h4>Responses</h4>
+          <div class="response-list">
+            <div class="response-item"><span class="status-code s2xx">200</span><div><div class="response-desc">Coefficient updated</div><span class="response-schema">Coefficient</span></div></div>
+            <div class="response-item"><span class="status-code s4xx">401</span><div class="response-desc">Unauthorized</div></div>
+            <div class="response-item"><span class="status-code s4xx">403</span><div class="response-desc">Forbidden — admin role required</div></div>
+            <div class="response-item"><span class="status-code s4xx">404</span><div class="response-desc">Coefficient not found</div></div>
+            <div class="response-item"><span class="status-code s4xx">422</span><div class="response-desc">Validation error</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── MATERIALS ─────────────────────────────────────────────────── -->
+  <div class="section" id="materials">
+    <div class="section-header">
+      <div class="section-icon" style="background:#e0f2fe">🧱</div>
+      <div>
+        <h2>Materials Catalogue</h2>
+        <p>Material types, units, and density data — calculation-team</p>
+      </div>
+    </div>
+
+    <!-- GET /materials -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method GET">GET</span>
+        <div class="endpoint-meta">
+          <div class="endpoint-path">/materials</div>
+          <div class="endpoint-summary">List the material catalogue</div>
+          <div class="endpoint-badges"><span class="badge badge-auth">🔒 Bearer</span><span class="badge badge-team">calculation-team</span></div>
+        </div>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="sub-section">
+          <h4>Query Parameters</h4>
+          <table class="param-table">
+            <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+            <tr><td class="param-name">type</td><td><span class="param-type">Backfill|Cement|Sand|Aggregate|Steel</span></td><td class="param-desc">Filter by material type</td></tr>
+          </table>
+        </div>
+        <div class="sub-section">
+          <h4>Responses</h4>
+          <div class="response-list">
+            <div class="response-item"><span class="status-code s2xx">200</span><div><div class="response-desc">Material list</div><span class="response-schema">Material[]</span></div></div>
+            <div class="response-item"><span class="status-code s4xx">401</span><div class="response-desc">Unauthorized</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── INPUTS ────────────────────────────────────────────────────── -->
+  <div class="section" id="inputs">
+    <div class="section-header">
+      <div class="section-icon" style="background:#fef3c7">📝</div>
+      <div>
+        <h2>User Inputs</h2>
+        <p>Dimension inputs scoped to a project — calculation-team</p>
+      </div>
+    </div>
+
+    <!-- GET /projects/{id}/inputs -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method GET">GET</span>
+        <div class="endpoint-meta">
+          <div class="endpoint-path">/projects/<span class="path-param">{project_id}</span>/inputs</div>
+          <div class="endpoint-summary">List all user inputs for a project</div>
+          <div class="endpoint-badges"><span class="badge badge-auth">🔒 Bearer</span><span class="badge badge-team">calculation-team</span></div>
+        </div>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="sub-section">
+          <h4>Query Parameters</h4>
+          <table class="param-table">
+            <tr><th>Name</th><th>Type</th><th>Default</th><th>Description</th></tr>
+            <tr><td class="param-name">page</td><td><span class="param-type">integer</span></td><td><span class="param-default">1</span></td><td class="param-desc">Page number</td></tr>
+            <tr><td class="param-name">per_page</td><td><span class="param-type">integer</span></td><td><span class="param-default">20</span></td><td class="param-desc">Items per page</td></tr>
+            <tr><td class="param-name">category_id</td><td><span class="param-type">uuid</span></td><td>—</td><td class="param-desc">Filter by category</td></tr>
+            <tr><td class="param-name">has_result</td><td><span class="param-type">boolean</span></td><td>—</td><td class="param-desc">Filter inputs that have (or lack) a calculation result</td></tr>
+            <tr><td class="param-name">sort_by / sort_order</td><td><span class="param-type">string / asc|desc</span></td><td>—</td><td class="param-desc">Sorting options</td></tr>
+          </table>
+        </div>
+        <div class="sub-section">
+          <h4>Responses</h4>
+          <div class="response-list">
+            <div class="response-item"><span class="status-code s2xx">200</span><div><div class="response-desc">Paginated input list</div><span class="response-schema">{ inputs: UserInput[], meta: PaginatedMeta }</span></div></div>
+            <div class="response-item"><span class="status-code s4xx">401</span><div class="response-desc">Unauthorized</div></div>
+            <div class="response-item"><span class="status-code s4xx">403</span><div class="response-desc">Forbidden</div></div>
+            <div class="response-item"><span class="status-code s4xx">404</span><div class="response-desc">Project not found</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- POST /projects/{id}/inputs -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method POST">POST</span>
+        <div class="endpoint-meta">
+          <div class="endpoint-path">/projects/<span class="path-param">{project_id}</span>/inputs</div>
+          <div class="endpoint-summary">Save a new user input for a project</div>
+          <div class="endpoint-badges"><span class="badge badge-auth">🔒 Bearer</span><span class="badge badge-team">calculation-team</span></div>
+        </div>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-desc">Stores the user's dimension values for a given category. Does <strong>not</strong> run the calculation automatically — use <code>POST .../calculate</code> afterwards, or use the atomic endpoint instead.</div>
+        <div class="sub-section">
+          <h4>Request Body</h4>
+          <div class="schema-block"><span class="schema-key">category_id</span>     <span class="schema-req">*required</span>  <span class="schema-type">uuid</span>
+<span class="schema-key">values</span>          <span class="schema-req">*required</span>  <span class="schema-type">object</span>    <span class="schema-note">key-value pairs matching the category's fields</span>
+                            <span class="schema-val">{ "L": 2.50, "W": 2.50, "H": 0.60, "concrete_grade": "C25/30" }</span>
+<span class="schema-key">waste_overrides</span>             <span class="schema-type">object|null</span>
+                            <span class="schema-note">Override default waste ratio per material (0–1 decimal)</span>
+                            <span class="schema-val">{ "concrete": 0.07, "steel": 0.05 }</span>
+<span class="schema-key">notes</span>                       <span class="schema-type">string|null (max 500)</span>
+                            <span class="schema-val">"Column F3 – ground floor isolated footing"</span></div>
+        </div>
+        <div class="sub-section">
+          <h4>Responses</h4>
+          <div class="response-list">
+            <div class="response-item"><span class="status-code s2xx">201</span><div><div class="response-desc">Input saved</div><span class="response-schema">UserInput</span></div></div>
+            <div class="response-item"><span class="status-code s4xx">401</span><div class="response-desc">Unauthorized</div></div>
+            <div class="response-item"><span class="status-code s4xx">403</span><div class="response-desc">Forbidden</div></div>
+            <div class="response-item"><span class="status-code s4xx">404</span><div class="response-desc">Project not found</div></div>
+            <div class="response-item"><span class="status-code s4xx">422</span><div class="response-desc">Validation error — invalid field values</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GET /projects/{id}/inputs/{input_id} -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method GET">GET</span>
+        <div class="endpoint-meta">
+          <div class="endpoint-path">/projects/<span class="path-param">{project_id}</span>/inputs/<span class="path-param">{input_id}</span></div>
+          <div class="endpoint-summary">Get a single input record</div>
+          <div class="endpoint-badges"><span class="badge badge-auth">🔒 Bearer</span><span class="badge badge-team">calculation-team</span></div>
+        </div>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="sub-section">
+          <h4>Responses</h4>
+          <div class="response-list">
+            <div class="response-item"><span class="status-code s2xx">200</span><div><div class="response-desc">Input detail</div><span class="response-schema">UserInput</span></div></div>
+            <div class="response-item"><span class="status-code s4xx">401</span><div class="response-desc">Unauthorized</div></div>
+            <div class="response-item"><span class="status-code s4xx">403</span><div class="response-desc">Forbidden</div></div>
+            <div class="response-item"><span class="status-code s4xx">404</span><div class="response-desc">Not found</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PUT /projects/{id}/inputs/{input_id} -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method PUT">PUT</span>
+        <div class="endpoint-meta">
+          <div class="endpoint-path">/projects/<span class="path-param">{project_id}</span>/inputs/<span class="path-param">{input_id}</span></div>
+          <div class="endpoint-summary">Update an existing input</div>
+          <div class="endpoint-badges"><span class="badge badge-auth">🔒 Bearer</span><span class="badge badge-team">calculation-team</span></div>
+        </div>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-desc">Updates the stored dimension values. Any associated calculation result is <strong>invalidated</strong> (has_result set to false). Re-run <code>POST .../calculate</code> to generate an updated result.</div>
+        <div class="sub-section">
+          <h4>Request Body</h4>
+          <p style="font-size:13px;color:#374151">Same schema as <code>POST /inputs</code> — category_id and values are required.</p>
+        </div>
+        <div class="sub-section">
+          <h4>Responses</h4>
+          <div class="response-list">
+            <div class="response-item"><span class="status-code s2xx">200</span><div><div class="response-desc">Input updated</div><span class="response-schema">UserInput</span></div></div>
+            <div class="response-item"><span class="status-code s4xx">401</span><div class="response-desc">Unauthorized</div></div>
+            <div class="response-item"><span class="status-code s4xx">403</span><div class="response-desc">Forbidden</div></div>
+            <div class="response-item"><span class="status-code s4xx">404</span><div class="response-desc">Not found</div></div>
+            <div class="response-item"><span class="status-code s4xx">422</span><div class="response-desc">Validation error</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DELETE /projects/{id}/inputs/{input_id} -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method DELETE">DELETE</span>
+        <div class="endpoint-meta">
+          <div class="endpoint-path">/projects/<span class="path-param">{project_id}</span>/inputs/<span class="path-param">{input_id}</span></div>
+          <div class="endpoint-summary">Delete an input and its associated result</div>
+          <div class="endpoint-badges"><span class="badge badge-auth">🔒 Bearer</span><span class="badge badge-team">calculation-team</span></div>
+        </div>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="sub-section">
+          <h4>Responses</h4>
+          <div class="response-list">
+            <div class="response-item"><span class="status-code s2xx">200</span><div class="response-desc">Input and associated result deleted — <code>{ message: "Input and associated result deleted" }</code></div></div>
+            <div class="response-item"><span class="status-code s4xx">401</span><div class="response-desc">Unauthorized</div></div>
+            <div class="response-item"><span class="status-code s4xx">403</span><div class="response-desc">Forbidden</div></div>
+            <div class="response-item"><span class="status-code s4xx">404</span><div class="response-desc">Not found</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── CALCULATIONS ──────────────────────────────────────────────── -->
+  <div class="section" id="calculations">
+    <div class="section-header">
+      <div class="section-icon" style="background:#ede9fe">⚡</div>
+      <div>
+        <h2>Calculations</h2>
+        <p>Quantity takeoff and material breakdown — calculation-team · 60 req/min</p>
+      </div>
+    </div>
+
+    <!-- POST /projects/{id}/calculate — ATOMIC -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method POST">POST</span>
+        <div class="endpoint-meta">
+          <div class="endpoint-path">/projects/<span class="path-param">{project_id}</span>/calculate</div>
+          <div class="endpoint-summary">⚡ Atomic: create input + run calculation in one request</div>
+          <div class="endpoint-badges">
+            <span class="badge badge-auth">🔒 Bearer</span>
+            <span class="badge badge-atomic">⚡ Recommended</span>
+            <span class="badge badge-rate">60 req/min</span>
+            <span class="badge badge-team">calculation-team</span>
+          </div>
+        </div>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-desc">
+          <strong>Recommended for frontend use.</strong> Creates a <code>UserInput</code> record and immediately applies all relevant formulas and material coefficients (including waste ratios) in a single atomic transaction. Returns both the persisted input and the computed result. On failure, the entire operation is rolled back — no orphan input is saved.
+        </div>
+        <div class="sub-section">
+          <h4>Header Parameters</h4>
+          <table class="param-table">
+            <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+            <tr><td class="param-name">Idempotency-Key</td><td><span class="param-type">uuid</span></td><td class="param-desc">Strongly recommended — prevents duplicates on network retry</td></tr>
+          </table>
+        </div>
+        <div class="sub-section">
+          <h4>Request Body</h4>
+          <div class="schema-block"><span class="schema-key">category_id</span>     <span class="schema-req">*required</span>  <span class="schema-type">uuid</span>
+<span class="schema-key">values</span>          <span class="schema-req">*required</span>  <span class="schema-type">object</span>    <span class="schema-note">dimension key-value pairs for the category</span>
+                            <span class="schema-val">{ "L": 2.50, "W": 2.50, "H": 0.60, "concrete_grade": "C25/30" }</span>
+<span class="schema-key">waste_overrides</span>             <span class="schema-type">object|null</span>
+                            <span class="schema-val">{ "concrete": 0.07 }</span>
+<span class="schema-key">notes</span>                       <span class="schema-type">string|null (max 500)</span></div>
+        </div>
+        <div class="sub-section">
+          <h4>Response: AtomicCalculateResponse</h4>
+          <div class="schema-block"><span class="schema-key">input</span>   <span class="schema-type">UserInput</span>
+  id: "c4d5e6f7..."
+  category_name: "Isolated Footing"
+  values: { L: 2.50, W: 2.50, H: 0.60 }
+  has_result: true
+
+<span class="schema-key">result</span>  <span class="schema-type">CalculationResult</span>
+  values:
+    concrete_volume:  <span class="schema-val">3.75</span>  <span class="schema-note">(m³)</span>
+    surface_area:     <span class="schema-val">6.25</span>  <span class="schema-note">(m²)</span>
+    excavation_volume:<span class="schema-val">5.40</span>  <span class="schema-note">(m³)</span>
+    steel_estimated:  <span class="schema-val">300.0</span> <span class="schema-note">(kg)</span>
+  materials_breakdown:
+    cement:  { quantity: 1312.50, unit: "kg", quantity_with_waste: 1378.13 }
+    sand:    { quantity: 1.875,   unit: "m³", quantity_with_waste: 2.006 }
+    gravel:  { quantity: 3.00,    unit: "m³", quantity_with_waste: 3.21 }
+    steel:   { quantity: 300.00,  unit: "kg", quantity_with_waste: 315.00 }</div>
+        </div>
+        <div class="sub-section">
+          <h4>Responses</h4>
+          <div class="response-list">
+            <div class="response-item"><span class="status-code s2xx">201</span><div><div class="response-desc">Input saved and calculation completed</div><span class="response-schema">AtomicCalculateResponse</span></div></div>
+            <div class="response-item"><span class="status-code s4xx">401</span><div class="response-desc">Unauthorized</div></div>
+            <div class="response-item"><span class="status-code s4xx">403</span><div class="response-desc">Forbidden</div></div>
+            <div class="response-item"><span class="status-code s4xx">404</span><div class="response-desc">Project or category not found</div></div>
+            <div class="response-item"><span class="status-code s4xx">422</span><div class="response-desc">Validation error — invalid field values</div></div>
+            <div class="response-item"><span class="status-code s4xx">429</span><div class="response-desc">Rate limit exceeded (60 req/min)</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- POST .../inputs/{input_id}/calculate -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method POST">POST</span>
+        <div class="endpoint-meta">
+          <div class="endpoint-path">/projects/<span class="path-param">{project_id}</span>/inputs/<span class="path-param">{input_id}</span>/calculate</div>
+          <div class="endpoint-summary">Run calculation for an existing input</div>
+          <div class="endpoint-badges"><span class="badge badge-auth">🔒 Bearer</span><span class="badge badge-rate">60 req/min</span><span class="badge badge-team">calculation-team</span></div>
+        </div>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-desc">Applies all relevant formulas and coefficients to a previously saved input. If a result already exists it is <strong>overwritten</strong>.</div>
+        <div class="sub-section">
+          <h4>Header Parameters</h4>
+          <table class="param-table">
+            <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+            <tr><td class="param-name">Idempotency-Key</td><td><span class="param-type">uuid</span></td><td class="param-desc">Optional — prevents duplicate executions</td></tr>
+          </table>
+        </div>
+        <div class="sub-section">
+          <h4>Responses</h4>
+          <div class="response-list">
+            <div class="response-item"><span class="status-code s2xx">200</span><div><div class="response-desc">Calculation completed</div><span class="response-schema">CalculationResult</span></div></div>
+            <div class="response-item"><span class="status-code s4xx">401</span><div class="response-desc">Unauthorized</div></div>
+            <div class="response-item"><span class="status-code s4xx">403</span><div class="response-desc">Forbidden</div></div>
+            <div class="response-item"><span class="status-code s4xx">404</span><div class="response-desc">Input not found</div></div>
+            <div class="response-item"><span class="status-code s4xx">422</span><div class="response-desc">Validation error</div></div>
+            <div class="response-item"><span class="status-code s4xx">429</span><div class="response-desc">Rate limit exceeded</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GET .../inputs/{input_id}/result -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method GET">GET</span>
+        <div class="endpoint-meta">
+          <div class="endpoint-path">/projects/<span class="path-param">{project_id}</span>/inputs/<span class="path-param">{input_id}</span>/result</div>
+          <div class="endpoint-summary">Get the most recent calculation result for an input</div>
+          <div class="endpoint-badges"><span class="badge badge-auth">🔒 Bearer</span><span class="badge badge-team">calculation-team</span></div>
+        </div>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="sub-section">
+          <h4>Responses</h4>
+          <div class="response-list">
+            <div class="response-item"><span class="status-code s2xx">200</span><div><div class="response-desc">Calculation result with material breakdown</div><span class="response-schema">CalculationResult</span></div></div>
+            <div class="response-item"><span class="status-code s4xx">401</span><div class="response-desc">Unauthorized</div></div>
+            <div class="response-item"><span class="status-code s4xx">403</span><div class="response-desc">Forbidden</div></div>
+            <div class="response-item"><span class="status-code s4xx">404</span><div class="response-desc">Input or result not found</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GET /projects/{id}/results -->
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method GET">GET</span>
+        <div class="endpoint-meta">
+          <div class="endpoint-path">/projects/<span class="path-param">{project_id}</span>/results</div>
+          <div class="endpoint-summary">List all calculation results for a project</div>
+          <div class="endpoint-badges"><span class="badge badge-auth">🔒 Bearer</span><span class="badge badge-team">calculation-team</span></div>
+        </div>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="sub-section">
+          <h4>Query Parameters</h4>
+          <table class="param-table">
+            <tr><th>Name</th><th>Type</th><th>Default</th><th>Description</th></tr>
+            <tr><td class="param-name">page</td><td><span class="param-type">integer</span></td><td><span class="param-default">1</span></td><td class="param-desc">Page number</td></tr>
+            <tr><td class="param-name">per_page</td><td><span class="param-type">integer</span></td><td><span class="param-default">20</span></td><td class="param-desc">Items per page</td></tr>
+            <tr><td class="param-name">category_id</td><td><span class="param-type">uuid</span></td><td>—</td><td class="param-desc">Filter by category</td></tr>
+            <tr><td class="param-name">sort_by / sort_order</td><td><span class="param-type">string / asc|desc</span></td><td>—</td><td class="param-desc">Sorting options</td></tr>
+          </table>
+        </div>
+        <div class="sub-section">
+          <h4>Responses</h4>
+          <div class="response-list">
+            <div class="response-item"><span class="status-code s2xx">200</span><div><div class="response-desc">Paginated results list</div><span class="response-schema">{ results: CalculationResult[], meta: PaginatedMeta }</span></div></div>
+            <div class="response-item"><span class="status-code s4xx">401</span><div class="response-desc">Unauthorized</div></div>
+            <div class="response-item"><span class="status-code s4xx">403</span><div class="response-desc">Forbidden</div></div>
+            <div class="response-item"><span class="status-code s4xx">404</span><div class="response-desc">Project not found</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end calculations -->
+
+  <!-- Footer note -->
+  <div class="note">
+    <strong>ℹ️ Scope note:</strong> This reference covers only the construction materials and quantity takeoff endpoints. The following sections have been intentionally excluded: Authentication, Users, Cost Estimation, AI Assistant, and Export.
+  </div>
+
+</main>
+</div><!-- end layout -->
+
+<script>
+  function toggle(header) {
+    const card = header.closest('.endpoint');
+    card.classList.toggle('open');
+  }
+</script>
+</body>
+</html>
